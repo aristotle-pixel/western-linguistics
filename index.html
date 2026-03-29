@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>语言学探索</title>
+  <style>
+    :root {
+      --teal:    #2dd4bf;
+      --teal-d:  #0d9488;
+      --dark:    #0a1628;
+      --darker:  #060e1a;
+      --card-bg: #0f1f38;
+      --card-bd: #1a3050;
+      --text:    #e2eaf8;
+      --muted:   #7a95b8;
+      --accent:  #3b82f6;
+      --rose:    #f472b6;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: var(--darker);
+      color: var(--text);
+      font-family: 'Georgia', serif;
+      line-height: 1.8;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      background: rgba(6,14,26,.93);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--card-bd);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+    }
+    .nav-logo { color: var(--teal); font-size:1.2rem; letter-spacing:2px; }
+    .nav-links { display:flex; gap:1.8rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration:none; font-size:.9rem;
+      letter-spacing:1px; transition:color .2s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction:column;
+      align-items:center; justify-content:center; text-align:center;
+      padding: 80px 2rem 2rem;
+      background: radial-gradient(ellipse at 50% 55%, #0d2a40 0%, var(--darker) 70%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 25% 35%, rgba(45,212,191,.12) 0%, transparent 50%),
+        radial-gradient(circle at 75% 65%, rgba(59,130,246,.1)  0%, transparent 50%);
+    }
+    /* floating glyphs */
+    .glyphs { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .glyph {
+      position:absolute; font-size:1.6rem; opacity:.08;
+      animation: floatUp var(--d,12s) linear infinite;
+      color: var(--teal);
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) rotate(0deg); opacity:.08; }
+      100% { transform: translateY(-10vh)  rotate(20deg); opacity:0; }
+    }
+
+    .hero-eyebrow { font-size:.82rem; letter-spacing:4px; color:var(--teal); text-transform:uppercase; margin-bottom:1.2rem; position:relative; }
+    .hero h1 {
+      font-size: clamp(2.4rem,6vw,5rem);
+      font-weight:400; letter-spacing:3px;
+      background: linear-gradient(135deg, #fff 30%, var(--teal));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; position:relative;
+    }
+    .hero-sub { margin-top:1.5rem; max-width:620px; color:var(--muted); font-size:1.05rem; position:relative; }
+    .hero-cta { margin-top:2.5rem; display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; position:relative; }
+
+    .btn { padding:.75rem 2rem; border-radius:40px; font-size:.95rem; cursor:pointer; text-decoration:none; transition:all .25s; letter-spacing:1px; }
+    .btn-primary { background:var(--teal); color:#0a1628; border:none; font-weight:600; }
+    .btn-primary:hover { background:#5eead4; transform:translateY(-2px); }
+    .btn-outline { background:transparent; color:var(--teal); border:1px solid var(--teal); }
+    .btn-outline:hover { background:rgba(45,212,191,.1); transform:translateY(-2px); }
+
+    /* ── Sections ── */
+    section { padding:80px 2rem; }
+    .section-inner { max-width:1100px; margin:0 auto; }
+    .section-label { font-size:.78rem; letter-spacing:4px; color:var(--teal); text-transform:uppercase; margin-bottom:.8rem; }
+    .section-title { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:400; margin-bottom:1rem; }
+    .section-desc { color:var(--muted); max-width:640px; margin-bottom:3rem; }
+
+    /* ── Branches grid ── */
+    #branches { background:var(--dark); }
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+      gap: 1.4rem;
+    }
+    .branch-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-bd);
+      border-radius:14px; padding:1.8rem;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .branch-card:hover {
+      transform:translateY(-5px);
+      border-color:var(--teal);
+      box-shadow:0 8px 32px rgba(45,212,191,.1);
+    }
+    .branch-icon { font-size:2.2rem; margin-bottom:.9rem; }
+    .branch-name { font-size:1.15rem; margin-bottom:.5rem; color:#fff; }
+    .branch-desc { font-size:.9rem; color:var(--muted); line-height:1.75; }
+    .branch-example {
+      margin-top:1rem; padding:.6rem .9rem;
+      background:rgba(45,212,191,.07); border-left:3px solid var(--teal);
+      font-size:.84rem; color:#a0c4d8; font-style:italic;
+    }
+
+    /* ── Linguists ── */
+    #linguists { background:var(--darker); }
+    .linguists-grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); gap:1.5rem;
+    }
+    .ling-card {
+      background:var(--card-bg); border:1px solid var(--card-bd);
+      border-radius:14px; padding:1.8rem;
+      transition:transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .ling-card:hover { transform:translateY(-5px); border-color:var(--accent); box-shadow:0 8px 30px rgba(59,130,246,.1); }
+    .ling-era { font-size:.75rem; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:.6rem; }
+    .ling-name { font-size:1.3rem; margin-bottom:.25rem; }
+    .ling-dates { font-size:.82rem; color:var(--muted); margin-bottom:.8rem; }
+    .ling-desc { font-size:.9rem; color:var(--muted); line-height:1.7; }
+    .ling-tag {
+      display:inline-block; margin-top:.9rem;
+      font-size:.76rem; padding:.25rem .7rem; border-radius:20px;
+      background:rgba(59,130,246,.12); color:var(--accent);
+      border:1px solid rgba(59,130,246,.25);
+    }
+
+    /* ── Quote banner ── */
+    .quote-banner {
+      background:linear-gradient(135deg,#061424,#0a1f30);
+      border-top:1px solid var(--card-bd); border-bottom:1px solid var(--card-bd);
+      padding:5rem 2rem; text-align:center;
+    }
+    .quote-banner blockquote {
+      max-width:760px; margin:0 auto;
+      font-size:clamp(1.2rem,3vw,1.8rem);
+      font-style:italic; font-weight:300; color:#cce0f0; line-height:1.7;
+    }
+    .quote-banner cite { display:block; margin-top:1.2rem; font-size:.9rem; color:var(--teal); font-style:normal; letter-spacing:2px; }
+
+    /* ── Language Families ── */
+    #families { background:var(--dark); }
+    .families-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:1.4rem; }
+    .family-card {
+      border:1px solid var(--card-bd); border-radius:12px; overflow:hidden;
+      transition:transform .25s, box-shadow .25s;
+    }
+    .family-card:hover { transform:translateY(-4px); box-shadow:0 8px 28px rgba(0,0,0,.4); }
+    .family-header { padding:1.2rem 1.5rem; font-size:1.05rem; font-weight:600; }
+    .family-body { padding:1.1rem 1.5rem 1.5rem; background:var(--card-bg); }
+    .family-body p { font-size:.9rem; color:var(--muted); }
+    .family-langs { margin-top:.8rem; display:flex; flex-wrap:wrap; gap:.4rem; }
+    .lang-tag {
+      font-size:.76rem; padding:.22rem .65rem; border-radius:20px;
+      background:rgba(45,212,191,.1); color:var(--teal);
+      border:1px solid rgba(45,212,191,.22);
+    }
+
+    /* ── Timeline ── */
+    #history { background:var(--darker); }
+    .timeline { position:relative; padding-left:2rem; }
+    .timeline::before {
+      content:''; position:absolute; left:0; top:0; bottom:0;
+      width:2px; background:linear-gradient(to bottom,transparent,var(--teal),transparent);
+    }
+    .tl-item { margin-bottom:2.8rem; position:relative; }
+    .tl-dot {
+      position:absolute; left:-2.55rem; top:.45rem;
+      width:13px; height:13px; border-radius:50%;
+      background:var(--teal); box-shadow:0 0 10px var(--teal);
+    }
+    .tl-period { font-size:.78rem; color:var(--teal); letter-spacing:2px; text-transform:uppercase; margin-bottom:.3rem; }
+    .tl-title { font-size:1.28rem; margin-bottom:.45rem; }
+    .tl-text { color:var(--muted); font-size:.93rem; }
+
+    /* ── Sound Map ── */
+    #sounds { background:var(--dark); }
+    .ipa-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; }
+    .ipa-card {
+      background:var(--darker); border:1px solid var(--card-bd);
+      border-radius:10px; padding:1.2rem; text-align:center;
+      transition:border-color .2s, transform .2s;
+    }
+    .ipa-card:hover { border-color:var(--rose); transform:scale(1.03); }
+    .ipa-symbol { font-size:2.4rem; color:var(--rose); font-family:monospace; margin-bottom:.4rem; }
+    .ipa-name { font-size:.9rem; color:#fff; margin-bottom:.2rem; }
+    .ipa-example { font-size:.8rem; color:var(--muted); }
+
+    /* ── Scroll reveal ── */
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity .6s, transform .6s; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ── Footer ── */
+    footer {
+      background:var(--darker); border-top:1px solid var(--card-bd);
+      padding:3rem 2rem; text-align:center;
+      color:var(--muted); font-size:.88rem;
+    }
+    footer .footer-title { font-size:1.2rem; color:var(--teal); margin-bottom:.5rem; }
+
+    @media(max-width:640px) {
+      .nav-links { gap:1rem; font-size:.8rem; }
+      .timeline { padding-left:1.2rem; }
+      .tl-dot { left:-1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">∑ 语言学</div>
+  <div class="nav-links">
+    <a href="#branches">分支</a>
+    <a href="#linguists">语言学家</a>
+    <a href="#families">语系</a>
+    <a href="#history">历史</a>
+    <a href="#sounds">音标</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="glyphs" id="glyphs"></div>
+  <p class="hero-eyebrow">The Science of Language</p>
+  <h1>语言学探索</h1>
+  <p class="hero-sub">语言是人类最伟大的发明，也是人类与生俱来的本能。从声波到意义，从语法到文化，探索语言背后的奥秘。</p>
+  <div class="hero-cta">
+    <a href="#branches" class="btn btn-primary">开始探索</a>
+    <a href="#linguists" class="btn btn-outline">认识语言学家</a>
+  </div>
+</div>
+
+<!-- Branches -->
+<section id="branches">
+  <div class="section-inner">
+    <p class="section-label reveal">学科分支</p>
+    <h2 class="section-title reveal">语言学的主要分支</h2>
+    <p class="section-desc reveal">语言学是一门横跨人文与科学的综合性学科，从不同角度解析人类语言的结构与功能。</p>
+
+    <div class="branches-grid">
+      <div class="branch-card reveal">
+        <div class="branch-icon">🔊</div>
+        <h3 class="branch-name">音系学与语音学</h3>
+        <p class="branch-desc">语音学研究人类发音的物理与生理机制；音系学研究语音在特定语言中的组织规律与功能区别。</p>
+        <div class="branch-example">例：英语中 /p/ 与 /b/ 的送气对立；汉语四声声调的功能</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">🧩</div>
+        <h3 class="branch-name">形态学</h3>
+        <p class="branch-desc">研究词的内部结构与构词规律，包括词根、词缀、屈折变化与派生构词等。</p>
+        <div class="branch-example">例："un-break-able" 由前缀+词根+后缀构成；汉语的"桌子""椅子"中"-子"的虚化</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">🌲</div>
+        <h3 class="branch-name">句法学</h3>
+        <p class="branch-desc">研究词语如何组合成短语和句子的规则与原则，探讨语言深层的普遍语法结构。</p>
+        <div class="branch-example">例：乔姆斯基短语结构规则 S → NP + VP；汉语话题-注释结构</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">💡</div>
+        <h3 class="branch-name">语义学</h3>
+        <p class="branch-desc">研究语言中意义的本质、构成与表达，包括词义、句义及意义之间的逻辑关系。</p>
+        <div class="branch-example">例："单身汉"蕴含"未婚"；同义词、反义词与上下义关系</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">💬</div>
+        <h3 class="branch-name">语用学</h3>
+        <p class="branch-desc">研究语言在具体语境中的使用与理解，关注言语行为、会话含义与交际意图。</p>
+        <div class="branch-example">例：说"能把盐递给我吗？"实为请求，而非询问能力——格莱斯合作原则</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">📜</div>
+        <h3 class="branch-name">历史语言学</h3>
+        <p class="branch-desc">研究语言随时间的演变规律，包括语音变化、词义演变与语言亲缘关系的重建。</p>
+        <div class="branch-example">例：格林定律揭示印欧语辅音对应规律；古汉语入声在现代方言中的保留</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">🌍</div>
+        <h3 class="branch-name">社会语言学</h3>
+        <p class="branch-desc">研究语言与社会因素（阶层、性别、年龄、地域）的相互关系及语言变异现象。</p>
+        <div class="branch-example">例：纽约英语中 /r/ 的阶层差异（拉波夫研究）；语码转换现象</div>
+      </div>
+
+      <div class="branch-card reveal">
+        <div class="branch-icon">🧠</div>
+        <h3 class="branch-name">心理语言学</h3>
+        <p class="branch-desc">研究语言习得、理解与产出的心理过程，探索语言与认知、记忆的深层关系。</p>
+        <div class="branch-example">例：儿童如何在没有明确教学的情况下习得母语语法</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quote 1 -->
+<div class="quote-banner">
+  <blockquote>
+    "语言的界限就是我的世界的界限。"
+    <cite>—— 路德维希·维特根斯坦</cite>
+  </blockquote>
+</div>
+
+<!-- Linguists -->
+<section id="linguists">
+  <div class="section-inner">
+    <p class="section-label reveal">群星闪耀</p>
+    <h2 class="section-title reveal">塑造语言学的思想家</h2>
+    <p class="section-desc reveal">他们的洞见改变了我们理解语言与人类心智的方式。</p>
+
+    <div class="linguists-grid">
+
+      <div class="ling-card reveal">
+        <p class="ling-era">结构主义之父</p>
+        <h3 class="ling-name">费尔迪南·德·索绪尔</h3>
+        <p class="ling-dates">1857 — 1913 年</p>
+        <p class="ling-desc">现代语言学之父，提出"语言"（langue）与"言语"（parole）的根本区分，创立共时语言学。他对语言符号任意性的论断奠定了结构主义语言学的基础。</p>
+        <span class="ling-tag">结构主义</span>
+        <span class="ling-tag">符号任意性</span>
+        <span class="ling-tag">共时/历时</span>
+      </div>
+
+      <div class="ling-card reveal">
+        <p class="ling-era">生成语言学</p>
+        <h3 class="ling-name">诺姆·乔姆斯基</h3>
+        <p class="ling-dates">1928 年 — 至今</p>
+        <p class="ling-desc">20世纪最具影响力的语言学家。提出转换生成语法与"普遍语法"假说，认为人类天生具有语言习得机制（LAD）。其"刺激贫乏论证"挑战了行为主义语言观，引发认知科学革命。</p>
+        <span class="ling-tag">生成语法</span>
+        <span class="ling-tag">普遍语法</span>
+        <span class="ling-tag">语言习得</span>
+      </div>
+
+      <div class="ling-card reveal">
+        <p class="ling-era">语言相对论</p>
+        <h3 class="ling-name">萨丕尔 &amp; 沃尔夫</h3>
+        <p class="ling-dates">20 世纪上半叶</p>
+        <p class="ling-desc">提出"萨丕尔-沃尔夫假说"（语言相对论）：语言影响乃至塑造思维方式。强版本主张语言决定思维，弱版本认为语言影响认知习惯。例：霍皮语的时间表达方式与英语迥异。</p>
+        <span class="ling-tag">语言相对论</span>
+        <span class="ling-tag">语言与思维</span>
+      </div>
+
+      <div class="ling-card reveal">
+        <p class="ling-era">语言类型学</p>
+        <h3 class="ling-name">约瑟夫·格林伯格</h3>
+        <p class="ling-dates">1915 — 2001 年</p>
+        <p class="ling-desc">语言类型学与语言共性研究的奠基人。通过跨语言比较，提出45条语言共性（Greenbergian Universals），揭示全球语言在词序、形态等方面的普遍规律。</p>
+        <span class="ling-tag">语言类型学</span>
+        <span class="ling-tag">语言共性</span>
+        <span class="ling-tag">词序</span>
+      </div>
+
+      <div class="ling-card reveal">
+        <p class="ling-era">社会语言学</p>
+        <h3 class="ling-name">威廉·拉波夫</h3>
+        <p class="ling-dates">1927 年 — 至今</p>
+        <p class="ling-desc">社会语言学之父。通过对纽约城市方言的田野调查，证明语言变异并非随机，而与说话者的社会阶层、风格场合系统相关，开创了变异社会语言学研究范式。</p>
+        <span class="ling-tag">变异语言学</span>
+        <span class="ling-tag">语言与阶层</span>
+        <span class="ling-tag">语言变化</span>
+      </div>
+
+      <div class="ling-card reveal">
+        <p class="ling-era">认知语言学</p>
+        <h3 class="ling-name">乔治·莱科夫</h3>
+        <p class="ling-dates">1941 年 — 至今</p>
+        <p class="ling-desc">认知语言学先驱，与约翰逊合著《我们赖以生存的隐喻》，论证概念隐喻是人类思维的基本结构，而非单纯的修辞手法。"争论是战争""时间是金钱"等映射深刻影响着我们的认知。</p>
+        <span class="ling-tag">概念隐喻</span>
+        <span class="ling-tag">认知语言学</span>
+        <span class="ling-tag">框架语义</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Language Families -->
+<section id="families">
+  <div class="section-inner">
+    <p class="section-label reveal">语系地图</p>
+    <h2 class="section-title reveal">世界主要语系</h2>
+    <p class="section-desc reveal">全球约有 7000 种语言，分属不同语系，共同构成人类语言的壮丽版图。</p>
+
+    <div class="families-grid">
+
+      <div class="family-card reveal">
+        <div class="family-header" style="background:linear-gradient(135deg,#0d3a5c,#0a2a45);">
+          印欧语系
+        </div>
+        <div class="family-body">
+          <p>世界分布最广、研究最深入的语系，约覆盖全球半数人口。可追溯至约6000年前的原始印欧语。</p>
+          <div class="family-langs">
+            <span class="lang-tag">英语</span><span class="lang-tag">西班牙语</span><span class="lang-tag">俄语</span>
+            <span class="lang-tag">印地语</span><span class="lang-tag">法语</span><span class="lang-tag">德语</span><span class="lang-tag">波斯语</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-card reveal">
+        <div class="family-header" style="background:linear-gradient(135deg,#0d4a2a,#083a1a);">
+          汉藏语系
+        </div>
+        <div class="family-body">
+          <p>以汉语为代表，包含数百种语言，以声调特征著称。汉语是世界上母语使用者最多的语言。</p>
+          <div class="family-langs">
+            <span class="lang-tag">普通话</span><span class="lang-tag">粤语</span><span class="lang-tag">闽南语</span>
+            <span class="lang-tag">藏语</span><span class="lang-tag">缅甸语</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-card reveal">
+        <div class="family-header" style="background:linear-gradient(135deg,#4a2a0d,#3a1a00);">
+          闪含语系
+        </div>
+        <div class="family-body">
+          <p>主要分布于中东与北非，以辅音词根体系为特征，同一词根可衍生大量相关词汇。</p>
+          <div class="family-langs">
+            <span class="lang-tag">阿拉伯语</span><span class="lang-tag">希伯来语</span><span class="lang-tag">阿姆哈拉语</span><span class="lang-tag">豪萨语</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-card reveal">
+        <div class="family-header" style="background:linear-gradient(135deg,#3a1a4a,#2a0a3a);">
+          日-韩语系（孤立语）
+        </div>
+        <div class="family-body">
+          <p>日语和朝鲜语在语系归属上存在争议，均以黏着语为特征，有别于印欧屈折语。</p>
+          <div class="family-langs">
+            <span class="lang-tag">日语</span><span class="lang-tag">朝鲜语/韩语</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-card reveal">
+        <div class="family-header" style="background:linear-gradient(135deg,#1a3a3a,#0a2a2a);">
+          南岛语系
+        </div>
+        <div class="family-body">
+          <p>地理分布最广的语系，横跨从马达加斯加到复活节岛的太平洋区域，以焦点系统语法闻名。</p>
+          <div class="family-langs">
+            <span class="lang-tag">马来语</span><span class="lang-tag">他加禄语</span><span class="lang-tag">夏威夷语</span><span class="lang-tag">马尔加什语</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-card reveal">
+        <div class="family-header" style="background:linear-gradient(135deg,#2a3a0d,#1a2a00);">
+          尼日尔-刚果语系
+        </div>
+        <div class="family-body">
+          <p>非洲最大语系，以班图语族为核心，名词类别系统极为丰富，部分语言有多达20个名词类。</p>
+          <div class="family-langs">
+            <span class="lang-tag">斯瓦希里语</span><span class="lang-tag">约鲁巴语</span><span class="lang-tag">祖鲁语</span><span class="lang-tag">伊博语</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Quote 2 -->
+<div class="quote-banner">
+  <blockquote>
+    "一个不同的语言，就是一种不同的生命观。"
+    <cite>—— 费德里科·费里尼</cite>
+  </blockquote>
+</div>
+
+<!-- History -->
+<section id="history">
+  <div class="section-inner">
+    <p class="section-label reveal">历史长河</p>
+    <h2 class="section-title reveal">语言学的发展史</h2>
+    <p class="section-desc reveal">从古代的语法传统到现代的认知神经语言学，这门学科走过了漫长而精彩的旅程。</p>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <p class="tl-period">约公元前 500 年</p>
+        <h3 class="tl-title">古代语法传统</h3>
+        <p class="tl-text">古印度语法学家帕尼尼（Pāṇini）编著《八章书》，以3959条规则精确描述梵语语法，被誉为人类历史上第一部科学语法。古希腊哲学家则争论语言是"自然的"（phusei）还是"约定的"（thesei）。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <p class="tl-period">19 世纪初</p>
+        <h3 class="tl-title">比较历史语言学的诞生</h3>
+        <p class="tl-text">威廉·琼斯爵士发现梵语与欧洲语言惊人的相似性，推动了比较语言学的兴起。格林定律（1822）揭示印欧语系辅音系统性对应规律，历史语言学从此走向科学化。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <p class="tl-period">1916 年</p>
+        <h3 class="tl-title">结构主义语言学</h3>
+        <p class="tl-text">索绪尔《普通语言学教程》（身后出版）引发革命，将语言视为一个封闭的符号系统，强调共时研究优于历时研究，影响延伸至人类学、文学批评乃至整个人文社会科学。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <p class="tl-period">1957 年</p>
+        <h3 class="tl-title">乔姆斯基革命</h3>
+        <p class="tl-text">乔姆斯基出版《句法结构》，提出生成语法理论，将语言学与认知科学结合，挑战行为主义的刺激-反应语言观。"语言习得装置"（LAD）与"普遍语法"成为认知科学核心议题。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <p class="tl-period">1970 — 1980 年代</p>
+        <h3 class="tl-title">功能主义与认知转向</h3>
+        <p class="tl-text">语用学（格莱斯会话含义理论）、社会语言学（拉波夫变异研究）与认知语言学（莱科夫概念隐喻理论）相继兴起，语言研究从抽象结构转向实际使用与认知过程。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <p class="tl-period">21 世纪</p>
+        <h3 class="tl-title">计算语言学与神经语言学</h3>
+        <p class="tl-text">大数据与人工智能催生计算语言学的飞跃——词向量、神经网络翻译、大语言模型彻底改变自然语言处理。脑成像技术让神经语言学得以直接观察语言加工的大脑机制。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IPA Sounds -->
+<section id="sounds">
+  <div class="section-inner">
+    <p class="section-label reveal">音标地图</p>
+    <h2 class="section-title reveal">国际音标（IPA）精选</h2>
+    <p class="section-desc reveal">国际音标由国际语音学会于1888年创立，旨在为世界上所有语言的语音提供统一的书写符号。</p>
+
+    <div class="ipa-grid">
+      <div class="ipa-card reveal"><div class="ipa-symbol">/p/</div><div class="ipa-name">清双唇塞音</div><div class="ipa-example">英 "pen"，汉 "爸（p-）"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/b/</div><div class="ipa-name">浊双唇塞音</div><div class="ipa-example">英 "bed"，西班牙 "bien"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/θ/</div><div class="ipa-name">清齿间摩擦音</div><div class="ipa-example">英 "think"，古希腊 θ</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ŋ/</div><div class="ipa-name">软腭鼻音</div><div class="ipa-example">英 "sing"，汉 "风（ng）"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ɾ/</div><div class="ipa-name">齿龈闪音</div><div class="ipa-example">西班牙 "pero"，日语 "ら"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ɕ/</div><div class="ipa-name">清腭龈摩擦音</div><div class="ipa-example">汉 "西（x-）"，日语 "し"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/tɕ/</div><div class="ipa-name">清腭龈塞擦音</div><div class="ipa-example">汉 "鸡（j-）"，日语 "ち"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ə/</div><div class="ipa-name">中央中元音（央元音）</div><div class="ipa-example">英 "about" 首音节，法 "le"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/æ/</div><div class="ipa-name">前低不圆唇元音</div><div class="ipa-example">英 "cat"，丹麦 "æble"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ɣ/</div><div class="ipa-name">浊软腭摩擦音</div><div class="ipa-example">阿拉伯语 غ，西班牙 "lago"</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ʔ/</div><div class="ipa-name">声门塞音</div><div class="ipa-example">英方言 "butter"，阿拉伯语 ء</div></div>
+      <div class="ipa-card reveal"><div class="ipa-symbol">/ɻ/</div><div class="ipa-name">卷舌近音</div><div class="ipa-example">汉 "日（r-）"，英式美音 "red"</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Final Quote -->
+<div class="quote-banner">
+  <blockquote>
+    "语言是人类一切文化的载体，亦是灵魂最直接的表达。"
+    <cite>—— 威廉·冯·洪堡特</cite>
+  </blockquote>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-title">∑ 语言学探索</div>
+  <p>从声波到意义，从婴儿的牙牙学语到人工智能的语言理解，语言学的旅程永无止境。</p>
+  <p style="margin-top:.5rem;font-size:.78rem;opacity:.5;">Linguistics · Cognition · Communication</p>
+</footer>
+
+<script>
+  // Floating glyphs
+  const symbols = ['α','β','λ','∑','Φ','∂','∫','π','Ω','δ','σ','μ',
+                   'あ','字','한','ب','ש','ñ','ü','ø','æ','ə','ɑ','ŋ','θ','ʔ'];
+  const gc = document.getElementById('glyphs');
+  for (let i = 0; i < 30; i++) {
+    const g = document.createElement('div');
+    g.className = 'glyph';
+    g.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    g.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --d:${(Math.random()*15+8).toFixed(1)}s;
+      animation-delay:${(Math.random()*12).toFixed(1)}s;
+      font-size:${(Math.random()*1.5+1).toFixed(1)}rem;
+    `;
+    gc.appendChild(g);
+  }
+
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior:'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
